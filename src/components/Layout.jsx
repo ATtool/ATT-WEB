@@ -63,6 +63,100 @@ function Drawer() {
   );
 }
 
+function TopNav() {
+  const route = useRoute();
+  const { isDark, toggleTheme } = useSettings();
+  const { install, standalone } = useChrome();
+
+  const isHomeActive = route.name === 'home';
+  const isSongsActive = ['songs', 'zion', 'zionCategory', 'thirumarai', 'thirumaraiList', 'song'].includes(route.name);
+  const isBooksActive = ['books', 'book'].includes(route.name);
+  const isMannaActive = ['mannaList', 'manna'].includes(route.name);
+  const isSabbathActive = ['sabbathList', 'sabbathLesson', 'sabbathDay'].includes(route.name);
+  const isMagazinesActive = route.name === 'magazines';
+  const isSettingsActive = route.name === 'settings';
+  const isAboutActive = route.name === 'about';
+
+  return (
+    <header className="top-nav" aria-label="Desktop and tablet navigation">
+      <div className="top-nav-inner">
+        <Link to="/" className="top-nav-brand">
+          <img src={withBase('icons/logo-256.png')} alt="" width="36" height="36" className="top-nav-logo" />
+          <div className="top-nav-brand-text">
+            <span className="top-nav-brand-ta">அட்வென்டிஸ்ட் தமிழ்</span>
+            <span className="top-nav-brand-en">Adventist Tamil Tool</span>
+          </div>
+        </Link>
+
+        <nav className="top-nav-links">
+          <Link to="/" className={`top-nav-link ${isHomeActive ? 'active' : ''}`}>
+            <Icon name="home" size={18} />
+            <span>Home</span>
+          </Link>
+          <Link to="/songs/" className={`top-nav-link ${isSongsActive ? 'active' : ''}`}>
+            <Icon name="music" size={18} />
+            <span>Songs</span>
+          </Link>
+          <Link to="/books/" className={`top-nav-link ${isBooksActive ? 'active' : ''}`}>
+            <Icon name="books" size={18} />
+            <span>Books</span>
+          </Link>
+          <Link to="/home/manna/" className={`top-nav-link ${isMannaActive ? 'active' : ''}`}>
+            <Icon name="sun" size={18} />
+            <span>Today's Manna</span>
+          </Link>
+          <Link to="/home/sabbath-school/" className={`top-nav-link ${isSabbathActive ? 'active' : ''}`}>
+            <Icon name="book-open" size={18} />
+            <span>Sabbath School</span>
+          </Link>
+          <Link to="/home/magazines/" className={`top-nav-link ${isMagazinesActive ? 'active' : ''}`}>
+            <Icon name="list" size={18} />
+            <span>Magazines</span>
+          </Link>
+        </nav>
+
+        <div className="top-nav-actions">
+          <button
+            type="button"
+            className="icon-btn top-nav-btn"
+            title={isDark ? 'Switch to Light theme' : 'Switch to Dark theme'}
+            aria-label={isDark ? 'Light theme' : 'Dark theme'}
+            onClick={toggleTheme}
+          >
+            <Icon name={isDark ? 'sun' : 'moon'} size={19} />
+          </button>
+          {!standalone && (
+            <button
+              type="button"
+              className="btn btn-outline btn-small top-nav-install"
+              onClick={install}
+            >
+              <Icon name="download" size={15} />
+              <span>Install</span>
+            </button>
+          )}
+          <Link
+            to="/home/settings/"
+            className={`icon-btn top-nav-btn ${isSettingsActive ? 'active' : ''}`}
+            title="Settings"
+            aria-label="Settings"
+          >
+            <Icon name="settings" size={19} />
+          </Link>
+          <Link
+            to="/home/about/"
+            className={`icon-btn top-nav-btn ${isAboutActive ? 'active' : ''}`}
+            title="About"
+            aria-label="About"
+          >
+            <Icon name="info" size={19} />
+          </Link>
+        </div>
+      </div>
+    </header>
+  );
+}
+
 function BottomNav() {
   const route = useRoute();
   const songsActive = ['songs', 'zion', 'zionCategory', 'thirumarai', 'thirumaraiList', 'song'].includes(route.name);
@@ -119,6 +213,7 @@ export default function Layout({ children }) {
   const { online, toast } = useChrome();
   return (
     <div className="app">
+      <TopNav />
       <div className="app-frame">{children}</div>
       <BottomNav />
       <Drawer />

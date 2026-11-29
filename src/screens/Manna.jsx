@@ -125,19 +125,21 @@ export function MannaList() {
       {groups.map(([month, items]) => (
         <section className="month-group" key={month}>
           <h2 className="month-title">{monthLabel(`${month}-01`)}</h2>
-          {items.map((item) => (
-            <Link key={item.date} to={mannaPath(item.date)} className="card devotion-card">
-              <div className="devotion-top">
-                <span className={`date-pill ${item.date === today ? 'today' : ''}`}>
-                  {item.date === today ? 'Today · ' : ''}
-                  {formatDate(item.date)}
-                </span>
-                <Icon name="chevron-right" size={17} />
-              </div>
-              <MixedText as="h3" size={typography.title.fontSize} className="card-title">{item.title}</MixedText>
-              <p className="card-excerpt">{item.verse || item.excerpt}</p>
-            </Link>
-          ))}
+          <div className="devotion-grid">
+            {items.map((item) => (
+              <Link key={item.date} to={mannaPath(item.date)} className="card devotion-card">
+                <div className="devotion-top">
+                  <span className={`date-pill ${item.date === today ? 'today' : ''}`}>
+                    {item.date === today ? 'Today · ' : ''}
+                    {formatDate(item.date)}
+                  </span>
+                  <Icon name="chevron-right" size={17} />
+                </div>
+                <MixedText as="h3" size={typography.title.fontSize} className="card-title">{item.title}</MixedText>
+                <p className="card-excerpt">{item.verse || item.excerpt}</p>
+              </Link>
+            ))}
+          </div>
         </section>
       ))}
 

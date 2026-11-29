@@ -26,7 +26,7 @@ export default function Page({
           <div className="header-inner">
             <button
               type="button"
-              className="icon-btn"
+              className={`icon-btn ${back ? 'back-btn' : 'menu-trigger'}`}
               aria-label={back ? 'Go back' : 'Open menu'}
               onClick={() => (back ? goBack(backFallback) : openDrawer())}
             >
