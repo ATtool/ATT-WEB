@@ -50,12 +50,11 @@ const zionMeta = await readJSON('meta/zion.json');
 const thirMeta = await readJSON('meta/thirumarai.json');
 const stats = await readJSON('stats.json');
 const home = await readJSON('home.json');
-const mannaIndex = await readJSON('manna-index.json');
-const sabbathIndex = await readJSON('sabbath-index.json');
+const manna = await readJSON('gist/manna.json');
+const sabbath = await readJSON('gist/sabbath.json');
 const magazines = await readJSON('gist/magazines.json');
 
 const books = (await import(pathToFileURL(path.join(ROOT, 'src', 'data', 'books.js')).href)).EGW_BOOKS_DATA;
-const { formatDate } = await import(pathToFileURL(path.join(ROOT, 'src', 'lib', 'dates.js')).href);
 
 // ---------------------------------------------------------------------------
 // Route collection
@@ -232,92 +231,38 @@ for (const book of books) {
 add({
   path: '/home/manna/',
   title: 'Today’s Manna — Tamil Daily Devotions | Adventist Tamil Tool',
-  desc: 'Read Tamil daily devotions from Today’s Manna. Every devotion is saved for offline reading.',
-  data: { mannaIndex },
+  desc: 'Read Tamil daily devotions from Today’s Manna with a calendar date picker. Updates sync directly from Gist.',
+  data: { manna },
   jsonld: {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: 'Today’s Manna — Tamil Daily Devotions',
     url: `${SITE}/home/manna/`,
     inLanguage: 'ta',
-    numberOfItems: mannaIndex.dates.length,
+    numberOfItems: Object.keys(manna?.devotions || {}).length,
   },
 });
-
-for (const entry of mannaIndex.dates) {
-  add({
-    path: `/home/manna/${entry.date}/`,
-    title: `${entry.title} — Today’s Manna ${formatDate(entry.date)} | Adventist Tamil Tool`,
-    desc: clip(`${entry.title}. ${entry.verse || entry.excerpt}`),
-    ogType: 'article',
-    data: {},
-    mannaDate: entry.date,
-    jsonld: {
-      '@context': 'https://schema.org',
-      '@type': 'Article',
-      headline: entry.title,
-      inLanguage: 'ta',
-      datePublished: entry.date,
-      url: `${SITE}/home/manna/${entry.date}/`,
-      publisher: { '@type': 'Organization', name: 'Adventist Tamil Tool' },
-    },
-  });
-}
 
 add({
   path: '/home/sabbath-school/',
   title: 'Sabbath School Lessons — Tamil | Adventist Tamil Tool',
   desc:
-    'Read the current Sabbath School quarter in Tamil, with every lesson and daily section saved for offline use.',
-  data: { sabbathIndex },
+    'Read the current Sabbath School quarter in Tamil, with every lesson and daily section synced from Gist.',
+  data: { sabbath },
   jsonld: {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: sabbathIndex.quarter.title || 'Sabbath School',
+    name: sabbath?.quarter_info?.info?.title || 'Sabbath School',
     url: `${SITE}/home/sabbath-school/`,
     inLanguage: 'ta',
-    numberOfItems: sabbathIndex.lessons.length,
+    numberOfItems: Object.keys(sabbath?.lessons || {}).length,
   },
 });
 
-for (const lesson of sabbathIndex.lessons) {
-  add({
-    path: `/home/sabbath-school/${lesson.key}/`,
-    title: `Lesson ${lesson.key}: ${lesson.title} — Sabbath School | Adventist Tamil Tool`,
-    desc: clip(`${lesson.title}. ${lesson.start} – ${lesson.end}. Read all daily sections in Tamil.`),
-    data: { sabbathIndex },
-    jsonld: {
-      '@context': 'https://schema.org',
-      '@type': 'Article',
-      headline: `Lesson ${lesson.key}: ${lesson.title}`,
-      inLanguage: 'ta',
-      url: `${SITE}/home/sabbath-school/${lesson.key}/`,
-    },
-  });
-  for (const day of lesson.days) {
-    add({
-      path: `/home/sabbath-school/${lesson.key}/${day.key}/`,
-      title: `${day.title} — Lesson ${lesson.key} | Sabbath School | Adventist Tamil Tool`,
-      desc: clip(`${day.title}. ${lesson.title}. Tamil Sabbath School lesson.`),
-      ogType: 'article',
-      data: {},
-      sabbathDay: { lesson: lesson.key, day: day.key },
-      jsonld: {
-        '@context': 'https://schema.org',
-        '@type': 'Article',
-        headline: day.title,
-        inLanguage: 'ta',
-        isPartOf: { '@type': 'Article', name: lesson.title },
-        url: `${SITE}/home/sabbath-school/${lesson.key}/${day.key}/`,
-      },
-    });
-  }
-}
-
 add({
   path: '/home/magazines/',
-  title: 'Tamil Adventist Magazines — Monthly Issues | Adventist Tamil Tool',
-  desc: 'Browse monthly Tamil Adventist magazines and open each issue as a PDF.',
+  title: 'சிட்டுக்குருவி — Tamil Adventist Monthly Magazine | Adventist Tamil Tool',
+  desc: 'Browse monthly சிட்டுக்குருவி Tamil Adventist magazines and open each issue as a PDF.',
   data: { magazines },
 });
 
@@ -421,8 +366,6 @@ const writePage = async (route, page) => {
 };
 
 const loadSong = (collection, id) => readJSON(`songs/${collection}/${id}.json`);
-const loadManna = (date) => readJSON(`manna/${date}.json`);
-const loadSabbathDay = (lesson, day) => readJSON(`sabbath/${lesson}/${day}.json`);
 
 let done = 0;
 let failed = 0;
@@ -431,20 +374,10 @@ const started = Date.now();
 for (const route of routes) {
   try {
     const data = { ...(route.data || {}) };
-    let extraData = null;
 
     if (route.songRef) {
       const song = await loadSong(route.songRef.collection, route.songRef.id);
       data[`song:${route.songRef.collection}:${route.songRef.id}`] = song;
-    }
-    if (route.mannaDate) {
-      const entry = await loadManna(route.mannaDate);
-      data[`manna:${route.mannaDate}`] = entry;
-    }
-    if (route.sabbathDay) {
-      data.sabbathIndex = sabbathIndex;
-      const entry = await loadSabbathDay(route.sabbathDay.lesson, route.sabbathDay.day);
-      data[`sabbath:${route.sabbathDay.lesson}:${route.sabbathDay.day}`] = entry;
     }
 
     const html = render(route.path, data);

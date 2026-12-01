@@ -44,7 +44,7 @@ const CORE_PATHS = [
   ...dataFiles
     .filter(
       (file) =>
-        /^data\/(home|stats|manna-index|sabbath-index)\.json$/.test(file) ||
+        /^data\/(home|stats)\.json$/.test(file) ||
         /^data\/meta\/[^/]+\.json$/.test(file) ||
         /^data\/gist\/[^/]+$/.test(file)
     )
@@ -54,12 +54,7 @@ const CORE_PATHS = [
 const coreSet = new Set(CORE_PATHS);
 const LIBRARY_PATHS = [
   ...dataFiles
-    .filter(
-      (file) =>
-        /^data\/songs\/[^/]+\/[^/]+\.json$/.test(file) ||
-        /^data\/manna\/[^/]+\.json$/.test(file) ||
-        /^data\/sabbath\/[^/]+\/[^/]+\.json$/.test(file)
-    )
+    .filter((file) => /^data\/songs\/[^/]+\/[^/]+\.json$/.test(file))
     .map(toUrl),
 ].filter((url) => !coreSet.has(url));
 

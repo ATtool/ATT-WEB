@@ -36,9 +36,8 @@ export const songIdFromSegment = (segment) => {
 };
 
 export const bookPath = (id) => `/books/${id}/`;
-export const mannaPath = (date) => `/home/manna/${date}/`;
-export const sabbathPath = (lesson, day) =>
-  day ? `/home/sabbath-school/${lesson}/${day}/` : `/home/sabbath-school/${lesson}/`;
+export const mannaPath = () => '/home/manna/';
+export const sabbathPath = () => '/home/sabbath-school/';
 export const categoryPath = (slug) => `/songs/zion/category/${slug}/`;
 
 export function parseRoute(pathname) {

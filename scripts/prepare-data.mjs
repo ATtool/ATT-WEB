@@ -171,40 +171,20 @@ await writeSongs('zion', zion);
 await writeSongs('thirumarai', thirumarai);
 
 // ---------------------------------------------------------------------------
-// Gist-derived data
+// Gist-derived summary data (full gist files live in public/data/gist/)
 // ---------------------------------------------------------------------------
 const manna = await readJSON(path.join(GIST, 'manna.json'));
 const magazines = await readJSON(path.join(GIST, 'magazines.json'));
 const sabbath = await readJSON(path.join(GIST, 'sabbath.json'));
 
+// Clean up legacy per-day / per-lesson files so only single-URL gist data is used.
+await fs.rm(path.join(OUT, 'manna'), { recursive: true, force: true });
+await fs.rm(path.join(OUT, 'sabbath'), { recursive: true, force: true });
+await fs.rm(path.join(OUT, 'manna-index.json'), { force: true });
+await fs.rm(path.join(OUT, 'sabbath-index.json'), { force: true });
+
 const devotions = manna.devotions || {};
 const mannaDates = Object.keys(devotions).sort().reverse();
-const mannaIndex = {
-  dates: mannaDates.map((date) => {
-    const entry = devotions[date] || {};
-    return {
-      date,
-      title: clean(entry.title),
-      verse: clean(entry.verse),
-      excerpt: clean(entry.content).slice(0, 180),
-    };
-  }),
-};
-await writeJSON(path.join(OUT, 'manna-index.json'), mannaIndex);
-
-const mannaAscending = [...mannaDates].sort();
-for (let i = 0; i < mannaAscending.length; i += 1) {
-  const date = mannaAscending[i];
-  const entry = devotions[date] || {};
-  await writeJSON(path.join(OUT, 'manna', `${date}.json`), {
-    date,
-    title: clean(entry.title),
-    verse: clean(entry.verse),
-    content: clean(entry.content),
-    prevDate: mannaAscending[i - 1] || null,
-    nextDate: mannaAscending[i + 1] || null,
-  });
-}
 
 const parseFrontmatter = (text) => {
   const raw = String(text || '');
@@ -252,38 +232,6 @@ const sabbathIndex = {
   },
   lessons,
 };
-await writeJSON(path.join(OUT, 'sabbath-index.json'), sabbathIndex);
-
-// Per-day Sabbath lesson files (also used for client-side navigation / offline).
-const flatSabbath = [];
-for (const lesson of lessons) {
-  for (const day of lesson.days) flatSabbath.push({ lesson, day });
-}
-for (let i = 0; i < flatSabbath.length; i += 1) {
-  const { lesson, day } = flatSabbath[i];
-  const raw = sabbath.lessons?.[lesson.key]?.[day.key] || '';
-  const { body } = parseFrontmatter(raw);
-  const brief = (item) =>
-    item
-      ? {
-          lesson: item.lesson.key,
-          day: item.day.key,
-          title: item.day.title,
-          lessonTitle: item.lesson.title,
-        }
-      : null;
-  await writeJSON(path.join(OUT, 'sabbath', lesson.key, `${day.key}.json`), {
-    lessonKey: lesson.key,
-    dayKey: day.key,
-    lessonTitle: lesson.title,
-    dayTitle: day.title,
-    date: day.date,
-    quarterTitle: sabbathIndex.quarter.title,
-    content: clean(body),
-    prev: brief(flatSabbath[i - 1]),
-    next: brief(flatSabbath[i + 1]),
-  });
-}
 
 const today = new Date();
 const todayISO = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(

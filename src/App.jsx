@@ -11,8 +11,8 @@ import ThirumaraiScreen, { ThirumaraiHub } from './screens/ThirumaraiScreen.jsx'
 import SongPage from './screens/SongPage.jsx';
 import BooksScreen from './screens/BooksScreen.jsx';
 import BookDetail from './screens/BookDetail.jsx';
-import { MannaList, MannaReader } from './screens/Manna.jsx';
-import { SabbathList, SabbathLesson, SabbathDay } from './screens/Sabbath.jsx';
+import MannaScreen from './screens/Manna.jsx';
+import SabbathScreen from './screens/Sabbath.jsx';
 import Magazines from './screens/Magazines.jsx';
 import Settings from './screens/Settings.jsx';
 import About from './screens/About.jsx';
@@ -45,15 +45,15 @@ function Screen() {
     case 'book':
       return <BookDetail />;
     case 'mannaList':
-      return <MannaList />;
+      return <MannaScreen />;
     case 'manna':
-      return <MannaReader />;
+      return <MannaScreen initialDate={route.date} />;
     case 'sabbathList':
-      return <SabbathList />;
+      return <SabbathScreen />;
     case 'sabbathLesson':
-      return <SabbathLesson />;
+      return <SabbathScreen initialLesson={route.lesson} />;
     case 'sabbathDay':
-      return <SabbathDay />;
+      return <SabbathScreen initialLesson={route.lesson} initialDay={route.day} />;
     case 'magazines':
       return <Magazines />;
     case 'settings':

@@ -9,6 +9,7 @@ export default function Page({
   title,
   eyebrow,
   back = true,
+  onBack = null,
   actions = null,
   children,
   className = '',
@@ -28,7 +29,7 @@ export default function Page({
               type="button"
               className={`icon-btn ${back ? 'back-btn' : 'menu-trigger'}`}
               aria-label={back ? 'Go back' : 'Open menu'}
-              onClick={() => (back ? goBack(backFallback) : openDrawer())}
+              onClick={() => (back ? (onBack ? onBack() : goBack(backFallback)) : openDrawer())}
             >
               <Icon name={back ? 'arrow-left' : 'menu'} />
             </button>

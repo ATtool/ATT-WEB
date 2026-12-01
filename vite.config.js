@@ -8,6 +8,9 @@ const base = process.env.VITE_BASE || '/ATT-WEB/';
 export default defineConfig({
   base,
   plugins: [react()],
+  define: {
+    __BUILD_TIME__: Date.now(),
+  },
   build: {
     target: 'es2020',
     assetsInlineLimit: 0,

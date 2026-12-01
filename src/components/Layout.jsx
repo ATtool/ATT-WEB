@@ -83,8 +83,7 @@ function TopNav() {
         <Link to="/" className="top-nav-brand">
           <img src={withBase('icons/logo-256.png')} alt="" width="36" height="36" className="top-nav-logo" />
           <div className="top-nav-brand-text">
-            <span className="top-nav-brand-ta">அட்வென்டிஸ்ட் தமிழ்</span>
-            <span className="top-nav-brand-en">Adventist Tamil Tool</span>
+            <span className="top-nav-brand-title">Adventist Tamil Tool</span>
           </div>
         </Link>
 

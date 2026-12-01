@@ -2,10 +2,10 @@ import React, { useEffect, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import MixedText from '../components/MixedText.jsx';
 import { Link } from '../router.jsx';
-import { mannaPath, sabbathPath, withBase } from '../lib/paths.js';
-import { formatDate, parseDateParts, todayISO } from '../lib/dates.js';
-import { useData } from '../context/DataContext.jsx';
-import { loadHome, fetchLive } from '../data/api.js';
+import { withBase } from '../lib/paths.js';
+import { formatDate, todayISO } from '../lib/dates.js';
+import { useData, useDataContext } from '../context/DataContext.jsx';
+import { loadHome, fetchLive, readLiveGistCache } from '../data/api.js';
 import { useChrome } from '../context/ChromeContext.jsx';
 import { useSettings } from '../context/SettingsContext.jsx';
 import { useMeta } from '../lib/useMeta.js';
@@ -33,7 +33,7 @@ const pickManna = (devotions, today = todayISO()) => {
 };
 
 const currentSabbath = (sabbath, today = todayISO()) => {
-  const lessons = Object.entries(sabbath?.lessons || {});
+  const lessons = Object.entries(sabbath?.lessons || {}).sort(([a], [b]) => a.localeCompare(b));
   if (!lessons.length) return null;
   const found = lessons.find(([, lesson]) => {
     const start = parseDMY(lesson?.info?.start_date);
@@ -52,6 +52,7 @@ const currentSabbath = (sabbath, today = todayISO()) => {
 
 export default function Home() {
   const { data: home } = useData('home', loadHome);
+  const { put } = useDataContext();
   const [live, setLive] = useState(null);
   const { openDrawer, install, standalone } = useChrome();
   const { typography } = useSettings();
@@ -64,33 +65,54 @@ export default function Home() {
   useEffect(() => {
     if (!home) return undefined;
     let alive = true;
+    const applyPayloads = (mannaVal, magVal, sabbathVal) => {
+      if (!alive) return;
+      const next = { ...home };
+      if (mannaVal?.devotions) {
+        next.manna = pickManna(mannaVal.devotions);
+        put('manna', mannaVal);
+      }
+      if (Array.isArray(magVal?.magazines)) {
+        next.magazine = [...magVal.magazines].sort((a, b) =>
+          String(b.date_val).localeCompare(String(a.date_val))
+        )[0];
+        put('magazines', magVal);
+      }
+      if (sabbathVal?.lessons) {
+        next.sabbath = currentSabbath(sabbathVal);
+        put('sabbath', sabbathVal);
+      }
+      setLive(next);
+    };
+
     const load = async () => {
+      const [cManna, cMag, cSabbath] = await Promise.all([
+        readLiveGistCache('manna'),
+        readLiveGistCache('magazines'),
+        readLiveGistCache('sabbath'),
+      ]);
+      if (cManna?.data || cMag?.data || cSabbath?.data) {
+        applyPayloads(cManna?.data, cMag?.data, cSabbath?.data);
+      }
+
       const results = await Promise.allSettled([
         fetchLive('manna'),
         fetchLive('magazines'),
         fetchLive('sabbath'),
       ]);
       if (!alive) return;
-      const next = { ...home };
       const [manna, magazines, sabbath] = results;
-      if (manna.status === 'fulfilled' && manna.value?.devotions) {
-        next.manna = pickManna(manna.value.devotions);
-      }
-      if (magazines.status === 'fulfilled' && Array.isArray(magazines.value?.magazines)) {
-        next.magazine = [...magazines.value.magazines].sort((a, b) =>
-          String(b.date_val).localeCompare(String(a.date_val))
-        )[0];
-      }
-      if (sabbath.status === 'fulfilled') {
-        next.sabbath = currentSabbath(sabbath.value);
-      }
-      setLive(next);
+      applyPayloads(
+        manna.status === 'fulfilled' ? manna.value : cManna?.data,
+        magazines.status === 'fulfilled' ? magazines.value : cMag?.data,
+        sabbath.status === 'fulfilled' ? sabbath.value : cSabbath?.data
+      );
     };
     load();
     return () => {
       alive = false;
     };
-  }, [home]);
+  }, [home, put]);
 
   const view = live || home;
 
@@ -103,8 +125,7 @@ export default function Home() {
         <div className="home-brand">
           <img src={withBase('icons/logo-256.png')} alt="" width="38" height="38" className="brand-logo" />
           <div className="brand-text">
-            <span className="brand-ta">அட்வென்டிஸ்ட் தமிழ்</span>
-            <span className="brand-en">Adventist Tamil Tool</span>
+            <span className="brand-title">Adventist Tamil Tool</span>
           </div>
         </div>
         <Link to="/home/settings/" className="icon-btn" aria-label="Settings">
@@ -112,31 +133,6 @@ export default function Home() {
         </Link>
       </header>
       <main className="home-main">
-        <div className="home-hero">
-          <div className="home-hero-content">
-            <div className="home-hero-badge">
-              <Icon name="sparkles" size={14} />
-              <span>Adventist Tamil Tool · Songs · Home · Books</span>
-            </div>
-            <MixedText as="h1" size={26} className="home-hero-title">
-              அட்வென்டிஸ்ட் தமிழ் இணையதளம்
-            </MixedText>
-            <p className="home-hero-desc">
-              Tamil Christian songs, daily devotions, Sabbath School lessons, monthly magazines and Ellen G. White books.
-            </p>
-          </div>
-          <div className="home-hero-actions">
-            <Link to="/songs/" className="btn btn-primary">
-              <Icon name="music" size={17} />
-              <span>Explore Songs</span>
-            </Link>
-            <Link to="/home/sabbath-school/" className="btn btn-outline">
-              <Icon name="book-open" size={17} />
-              <span>Sabbath School</span>
-            </Link>
-          </div>
-        </div>
-
         <div className="home-grid">
           <section className="section">
             <div className="section-head">
@@ -144,7 +140,7 @@ export default function Home() {
               <Link to="/home/manna/" className="section-link">All devotions</Link>
             </div>
             {view?.manna ? (
-              <Link to={mannaPath(view.manna.date)} className="card manna-card">
+              <Link to="/home/manna/" className="card manna-card">
                 <div className="manna-top">
                   <span className="date-pill">{formatDate(view.manna.date)}</span>
                   <span className="card-arrow"><Icon name="chevron-right" size={18} /></span>
@@ -166,7 +162,7 @@ export default function Home() {
               <Link to="/home/sabbath-school/" className="section-link">All lessons</Link>
             </div>
             {view?.sabbath ? (
-              <Link to={sabbathPath(view.sabbath.lessonKey)} className="card sabbath-card">
+              <Link to="/home/sabbath-school/" className="card sabbath-card">
                 <span className="sabbath-quarter">{view.sabbath.quarterTitle}</span>
                 <MixedText as="h3" size={typography.title.fontSize + 1} className="card-title">
                   {view.sabbath.lessonTitle}
