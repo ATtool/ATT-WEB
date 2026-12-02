@@ -54,7 +54,7 @@ export default function Home() {
   const { data: home } = useData('home', loadHome);
   const { put } = useDataContext();
   const [live, setLive] = useState(null);
-  const { openDrawer, install, standalone } = useChrome();
+  const { openDrawer, install, canOfferInstall } = useChrome();
   const { typography } = useSettings();
 
   useMeta(
@@ -206,7 +206,7 @@ export default function Home() {
             )}
           </section>
 
-          {!standalone ? (
+          {canOfferInstall ? (
             <section className="install-card">
               <div className="install-icon"><Icon name="download" size={22} /></div>
               <div className="install-copy">

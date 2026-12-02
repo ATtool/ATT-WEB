@@ -31,7 +31,7 @@ export default function Settings() {
     setLyricsSpacing,
     restoreDefaultTextSettings,
   } = useSettings();
-  const { install, standalone, showToast } = useChrome();
+  const { install, canOfferInstall, showToast } = useChrome();
   const [estimate, setEstimate] = useState(null);
   const [cacheStatus, setCacheStatus] = useState(null);
 
@@ -145,7 +145,7 @@ export default function Settings() {
 
       <section className="settings-section">
         <h2 className="settings-title">App</h2>
-        {!standalone && (
+        {canOfferInstall && (
           <button type="button" className="setting-link" onClick={install}>
             <span className="setting-link-icon"><Icon name="download" size={18} /></span>
             <span>Install on this device<small>Works offline after the first visit</small></span>

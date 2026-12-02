@@ -18,7 +18,7 @@ const DRAWER_LINKS = [
 ];
 
 function Drawer() {
-  const { drawerOpen, closeDrawer, install, standalone } = useChrome();
+  const { drawerOpen, closeDrawer, install, canOfferInstall } = useChrome();
   const { isDark, toggleTheme } = useSettings();
 
   return (
@@ -50,7 +50,7 @@ function Drawer() {
             <Icon name={isDark ? 'sun' : 'moon'} size={20} />
             <span>{isDark ? 'Light theme' : 'Dark theme'}</span>
           </button>
-          {!standalone && (
+          {canOfferInstall && (
             <button type="button" className="drawer-action" onClick={() => { closeDrawer(); install(); }}>
               <Icon name="download" size={20} />
               <span>Install app</span>
@@ -66,7 +66,7 @@ function Drawer() {
 function TopNav() {
   const route = useRoute();
   const { isDark, toggleTheme } = useSettings();
-  const { install, standalone } = useChrome();
+  const { install, canOfferInstall } = useChrome();
 
   const isHomeActive = route.name === 'home';
   const isSongsActive = ['songs', 'zion', 'zionCategory', 'thirumarai', 'thirumaraiList', 'song'].includes(route.name);
@@ -124,7 +124,7 @@ function TopNav() {
           >
             <Icon name={isDark ? 'sun' : 'moon'} size={19} />
           </button>
-          {!standalone && (
+          {canOfferInstall && (
             <button
               type="button"
               className="btn btn-outline btn-small top-nav-install"
@@ -208,6 +208,61 @@ function IosInstallModal() {
   );
 }
 
+function InstallPopup() {
+  const { installPopupOpen, install, dismissInstallPopup, drawerOpen } = useChrome();
+  if (!installPopupOpen || drawerOpen) return null;
+
+  return (
+    <div
+      className="install-popup"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="install-popup-title"
+    >
+      <img
+        src={withBase('icons/icon-192.png')}
+        alt=""
+        width="48"
+        height="48"
+        className="install-popup-icon"
+      />
+      <div className="install-popup-body">
+        <div className="install-popup-head">
+          <div>
+            <div id="install-popup-title" className="install-popup-title">
+              Install Adventist Tamil Tool
+            </div>
+            <div className="install-popup-subtitle">செயலியாக நிறுவுங்கள்</div>
+          </div>
+          <button
+            type="button"
+            className="install-popup-close"
+            aria-label="Close install notification"
+            onClick={dismissInstallPopup}
+          >
+            <Icon name="close" size={18} />
+          </button>
+        </div>
+        <p className="install-popup-copy">
+          Add it to your home screen: opens with one tap and works offline.
+        </p>
+        <p className="install-popup-copy-ta">
+          செயலியாக நிறுவினால் ஒரே தொடுதலில் திறக்கும், இணையம் இல்லாமலும் இயங்கும்.
+        </p>
+        <div className="install-popup-actions">
+          <button type="button" className="btn btn-primary install-popup-btn" onClick={install}>
+            <Icon name="download" size={16} />
+            <span>Install</span>
+          </button>
+          <button type="button" className="install-popup-not-now" onClick={dismissInstallPopup}>
+            Not now
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Layout({ children }) {
   const { online, toast } = useChrome();
   return (
@@ -217,6 +272,7 @@ export default function Layout({ children }) {
       <BottomNav />
       <Drawer />
       <IosInstallModal />
+      <InstallPopup />
       {!online && (
         <div className="offline-pill" role="status">
           <Icon name="wifi-off" size={16} />
