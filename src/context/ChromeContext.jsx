@@ -3,7 +3,6 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 const ChromeContext = createContext(null);
 
 const INSTALLED_STORAGE_KEY = '@att_pwa_installed';
-const DISMISSED_SESSION_KEY = '@att_install_popup_dismissed';
 
 const isStandaloneMode = () =>
   typeof window !== 'undefined' &&
@@ -30,14 +29,6 @@ const persistInstallState = (installed) => {
   }
 };
 
-const isPopupDismissed = () => {
-  try {
-    return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(DISMISSED_SESSION_KEY) === '1';
-  } catch {
-    return false;
-  }
-};
-
 const isMobileOrTabletDevice = () => {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
   const ua = navigator.userAgent || '';
@@ -51,19 +42,11 @@ const isMobileOrTabletDevice = () => {
   return isMobileOrTabletUa || isTouchPrimary;
 };
 
-const isIosDevice = () =>
-  typeof navigator !== 'undefined' &&
-  (/iphone|ipad|ipod/i.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) &&
-  !window.MSStream;
-
 export function ChromeProvider({ children }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [installPrompt, setInstallPrompt] = useState(null);
   const [standalone, setStandalone] = useState(false);
   const [mobileOrTablet, setMobileOrTablet] = useState(false);
-  const [installPopupVisible, setInstallPopupVisible] = useState(false);
-  const [iosHelp, setIosHelp] = useState(false);
+  const [installGuideOpen, setInstallGuideOpen] = useState(false);
   const [online, setOnline] = useState(true);
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
@@ -74,17 +57,6 @@ export function ChromeProvider({ children }) {
     toastTimer.current = setTimeout(() => setToast(null), duration);
   }, []);
 
-  const dismissInstallPopup = useCallback(() => {
-    setInstallPopupVisible(false);
-    try {
-      if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.setItem(DISMISSED_SESSION_KEY, '1');
-      }
-    } catch {
-      /* ignored */
-    }
-  }, []);
-
   useEffect(() => {
     const syncDevice = () => setMobileOrTablet(isMobileOrTabletDevice());
     const syncStandalone = () => setStandalone(isStandaloneMode() || hasPersistedInstall());
@@ -93,18 +65,9 @@ export function ChromeProvider({ children }) {
     syncStandalone();
     setOnline(navigator.onLine);
 
-    const onInstall = (event) => {
-      event.preventDefault();
-      // Browser fired beforeinstallprompt, meaning the PWA is not currently installed.
-      persistInstallState(false);
-      setStandalone(isStandaloneMode());
-      setInstallPrompt(event);
-    };
     const onInstalled = () => {
       persistInstallState(true);
-      setInstallPrompt(null);
       setStandalone(true);
-      setInstallPopupVisible(false);
       showToast('App installed. You can now use it offline.');
     };
     const onOnline = () => setOnline(true);
@@ -114,7 +77,6 @@ export function ChromeProvider({ children }) {
     const standaloneQuery = window.matchMedia?.('(display-mode: standalone)');
     const onStandaloneChange = () => syncStandalone();
 
-    window.addEventListener('beforeinstallprompt', onInstall);
     window.addEventListener('appinstalled', onInstalled);
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
@@ -122,7 +84,6 @@ export function ChromeProvider({ children }) {
     standaloneQuery?.addEventListener?.('change', onStandaloneChange);
 
     return () => {
-      window.removeEventListener('beforeinstallprompt', onInstall);
       window.removeEventListener('appinstalled', onInstalled);
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
@@ -132,53 +93,15 @@ export function ChromeProvider({ children }) {
     };
   }, [showToast]);
 
-  useEffect(() => {
-    if (!mobileOrTablet || standalone || iosHelp || isPopupDismissed()) {
-      setInstallPopupVisible(false);
-      return undefined;
-    }
-    const timer = setTimeout(() => {
-      if (!isStandaloneMode() && !hasPersistedInstall() && !isPopupDismissed()) {
-        setInstallPopupVisible(true);
-      }
-    }, 900);
-    return () => clearTimeout(timer);
-  }, [mobileOrTablet, standalone, iosHelp]);
-
-  const install = useCallback(async () => {
-    if (installPrompt) {
-      installPrompt.prompt();
-      try {
-        const choice = await installPrompt.userChoice;
-        if (choice?.outcome === 'accepted') {
-          persistInstallState(true);
-          setStandalone(true);
-          setInstallPopupVisible(false);
-        } else {
-          dismissInstallPopup();
-        }
-      } catch {
-        dismissInstallPopup();
-      }
-      setInstallPrompt(null);
-      return;
-    }
-    if (isIosDevice()) {
-      dismissInstallPopup();
-      setIosHelp(true);
-      return;
-    }
+  const install = useCallback(() => {
     if (standalone) {
-      setInstallPopupVisible(false);
       showToast('Already installed on this device.');
       return;
     }
-    dismissInstallPopup();
-    showToast('Open your browser menu and choose “Install app” or “Add to Home screen”.', 5000);
-  }, [installPrompt, standalone, showToast, dismissInstallPopup]);
+    setInstallGuideOpen(true);
+  }, [standalone, showToast]);
 
   const canOfferInstall = mobileOrTablet && !standalone;
-  const installPopupOpen = canOfferInstall && !iosHelp && installPopupVisible;
 
   const value = useMemo(
     () => ({
@@ -186,30 +109,15 @@ export function ChromeProvider({ children }) {
       openDrawer: () => setDrawerOpen(true),
       closeDrawer: () => setDrawerOpen(false),
       install,
-      canInstall: !!installPrompt,
       canOfferInstall,
-      installPopupOpen,
-      dismissInstallPopup,
       standalone,
-      iosHelp,
-      setIosHelp,
+      installGuideOpen,
+      setInstallGuideOpen,
       online,
       toast,
       showToast,
     }),
-    [
-      drawerOpen,
-      install,
-      installPrompt,
-      canOfferInstall,
-      installPopupOpen,
-      dismissInstallPopup,
-      standalone,
-      iosHelp,
-      online,
-      toast,
-      showToast,
-    ]
+    [drawerOpen, install, canOfferInstall, standalone, installGuideOpen, online, toast, showToast]
   );
 
   return <ChromeContext.Provider value={value}>{children}</ChromeContext.Provider>;

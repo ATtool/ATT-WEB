@@ -148,7 +148,7 @@ export default function Settings() {
         {canOfferInstall && (
           <button type="button" className="setting-link" onClick={install}>
             <span className="setting-link-icon"><Icon name="download" size={18} /></span>
-            <span>Install on this device<small>Works offline after the first visit</small></span>
+            <span>How to install<small>iPhone &amp; Android steps</small></span>
             <Icon name="chevron-right" size={18} />
           </button>
         )}

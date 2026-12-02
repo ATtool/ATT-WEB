@@ -61,12 +61,12 @@ export default function About() {
         </a>
         <a
           className="setting-link"
-          href="https://play.google.com/store/apps/details?id=com.adventisttamiltool.adventisttamiltool"
+          href="https://play.google.com/store/apps/details?id=com.adventisttamiltool.adventisttamiltool&pcampaignid=web_share"
           target="_blank"
           rel="noopener noreferrer"
         >
           <span className="setting-link-icon"><Icon name="download" size={18} /></span>
-          <span>Android app<small>Get it on Google Play</small></span>
+          <span>Android app<small>Unlock full features and updates on Google Play</small></span>
           <Icon name="external" size={17} />
         </a>
         <a className="setting-link" href="mailto:adventisttamiltool@gmail.com">

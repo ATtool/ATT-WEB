@@ -54,8 +54,10 @@ export default function Home() {
   const { data: home } = useData('home', loadHome);
   const { put } = useDataContext();
   const [live, setLive] = useState(null);
-  const { openDrawer, install, canOfferInstall } = useChrome();
+  const { openDrawer, canOfferInstall } = useChrome();
   const { typography } = useSettings();
+  const [installLang, setInstallLang] = React.useState('en');
+  const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.adventisttamiltool.adventisttamiltool&pcampaignid=web_share';
 
   useMeta(
     'Adventist Tamil Tool — Tamil Songs, Sabbath School & EGW Books',
@@ -206,36 +208,70 @@ export default function Home() {
             )}
           </section>
 
-          {canOfferInstall ? (
-            <section className="install-card">
-              <div className="install-icon"><Icon name="download" size={22} /></div>
-              <div className="install-copy">
-                <strong>Keep it offline</strong>
-                <span>Install the app once, then read without internet.</span>
-              </div>
-              <button type="button" className="btn btn-primary btn-small" onClick={install}>
-                Install
-              </button>
-            </section>
-          ) : (
+          {canOfferInstall && (
             <section className="section">
               <div className="section-head">
-                <MixedText as="h2" size={typography.h2.fontSize}>EGW Books</MixedText>
-                <Link to="/books/" className="section-link">All books</Link>
+                <MixedText as="h2" size={typography.h2.fontSize}>{installLang === 'ta' ? 'ஆஃப்லைனுக்காக நிறுவுங்கள்' : 'Install for Offline Use'}</MixedText>
+                <button type="button" className="lang-toggle-btn" onClick={() => setInstallLang(installLang === 'en' ? 'ta' : 'en')}>
+                  {installLang === 'ta' ? 'English' : 'தமிழ்'}
+                </button>
               </div>
-              <Link to="/books/" className="card magazine-card">
-                <div className="magazine-cover" aria-hidden="true">
-                  <Icon name="books" size={30} />
+              <div className="card" style={{ display: 'grid', gap: '12px' }}>
+                <div>
+                  <strong style={{ display: 'block', marginBottom: '4px' }}>{installLang === 'ta' ? '1. iPhone (Safari)' : '1. iPhone (Safari)'}</strong>
+                  {installLang === 'ta' ? (
+                    <p className="about-copy" style={{ margin: 0 }}>Safari-யில் <strong>Share</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong>. பிறகு ஒருமுறை இணையத்தில் திறந்தால் உள்ளடக்கம் ஆஃப்லைனுக்கு சேமிக்கப்படும்.</p>
+                  ) : (
+                    <p className="about-copy" style={{ margin: 0 }}>In Safari tap <strong>Share</strong> → <strong>Add to Home Screen</strong> → <strong>Add</strong>. Then open once online so content is saved for offline use.</p>
+                  )}
                 </div>
-                <div className="magazine-info">
-                  <MixedText as="h3" size={typography.title.fontSize}>Ellen G. White Library</MixedText>
-                  <span className="magazine-sub">30 Tamil books for reading and download</span>
-                  <span className="magazine-date">Steps to Christ, Desire of Ages, etc.</span>
+                <div>
+                  <strong style={{ display: 'block', marginBottom: '4px' }}>{installLang === 'ta' ? '2. Android Phone' : '2. Android Phone'}</strong>
+                  {installLang === 'ta' ? (
+                    <p className="about-copy" style={{ margin: 0 }}>முழு அம்சங்கள் மற்றும் புதுப்பிப்புகளுக்காக Play Store-இல் எங்கள் செயலியைப் பதிவிறக்க பரிந்துரைக்கிறோம்.</p>
+                  ) : (
+                    <p className="about-copy" style={{ margin: 0 }}>For full features and updates, we recommend downloading our Android app from the Play Store.</p>
+                  )}
+                  <a className="btn btn-primary btn-small" style={{ marginTop: '8px', width: 'fit-content' }} href={playStoreUrl} target="_blank" rel="noopener noreferrer">
+                    {installLang === 'ta' ? 'Play Store-இல் பெறுங்கள்' : 'Get it on Play Store'}
+                  </a>
                 </div>
-                <span className="read-more">Browse books <Icon name="arrow-up" size={14} className="rot-45" /></span>
-              </Link>
+              </div>
             </section>
           )}
+
+          <section className="section">
+            <div className="section-head">
+              <MixedText as="h2" size={typography.h2.fontSize}>EGW Books</MixedText>
+              <Link to="/books/" className="section-link">All books</Link>
+            </div>
+            <Link to="/books/" className="card magazine-card">
+              <div className="magazine-cover" aria-hidden="true">
+                <Icon name="books" size={30} />
+              </div>
+              <div className="magazine-info">
+                <MixedText as="h3" size={typography.title.fontSize}>Ellen G. White Library</MixedText>
+                <span className="magazine-sub">30 Tamil books for reading and download</span>
+                <span className="magazine-date">Steps to Christ, Desire of Ages, etc.</span>
+              </div>
+              <span className="read-more">Browse books <Icon name="arrow-up" size={14} className="rot-45" /></span>
+            </Link>
+          </section>
+
+          <section className="playstore-promo">
+            <div className="playstore-promo-icon"><Icon name="download" size={20} /></div>
+            <div className="playstore-promo-copy">
+              <strong>{installLang === 'ta' ? 'முழு அம்சங்களைப் பெறுங்கள்' : 'Unlock full features'}</strong>
+              <span>
+                {installLang === 'ta'
+                  ? 'Play Store-இல் எங்கள் Android செயலியைப் பதிவிறக்கி புதுப்பிப்புகளையும் முழு அனுபவத்தையும் பெறுங்கள்.'
+                  : 'Download our Android app on the Play Store for updates and the full experience.'}
+              </span>
+            </div>
+            <a className="btn btn-primary btn-small" href={playStoreUrl} target="_blank" rel="noopener noreferrer">
+              {installLang === 'ta' ? 'Play Store-இல் பெறுங்கள்' : 'Get on Play Store'}
+            </a>
+          </section>
         </div>
       </main>
       <footer className="home-footer">

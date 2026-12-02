@@ -6,6 +6,9 @@ import { withBase } from '../lib/paths.js';
 import { useChrome } from '../context/ChromeContext.jsx';
 import { useSettings } from '../context/SettingsContext.jsx';
 
+const PLAY_STORE_URL =
+  'https://play.google.com/store/apps/details?id=com.adventisttamiltool.adventisttamiltool&pcampaignid=web_share';
+
 const DRAWER_LINKS = [
   { to: '/', label: 'Home', icon: 'home' },
   { to: '/songs/', label: 'Songs', icon: 'music' },
@@ -53,9 +56,19 @@ function Drawer() {
           {canOfferInstall && (
             <button type="button" className="drawer-action" onClick={() => { closeDrawer(); install(); }}>
               <Icon name="download" size={20} />
-              <span>Install app</span>
+              <span>How to install<small>iPhone &amp; Android steps</small></span>
             </button>
           )}
+          <a
+            className="drawer-action drawer-action-promo"
+            href={PLAY_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={closeDrawer}
+          >
+            <Icon name="download" size={20} />
+            <span>Unlock full features<small>Download our app on Play Store</small></span>
+          </a>
           <div className="drawer-version">Offline PWA · v1.0.0</div>
         </div>
       </aside>
@@ -184,110 +197,63 @@ function BottomNav() {
   );
 }
 
-function IosInstallModal() {
-  const { iosHelp, setIosHelp } = useChrome();
+function InstallGuideModal() {
+  const { installGuideOpen, setInstallGuideOpen } = useChrome();
   const [lang, setLang] = React.useState('en');
-  if (!iosHelp) return null;
+  if (!installGuideOpen) return null;
   const ta = lang === 'ta';
 
   return (
-    <div className="modal-backdrop" role="presentation" onClick={() => setIosHelp(false)}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label={ta ? 'ஐபோனில் நிறுவுங்கள்' : 'Install on iPhone'} onClick={(e) => e.stopPropagation()}>
+    <div className="modal-backdrop" role="presentation" onClick={() => setInstallGuideOpen(false)}>
+      <div
+        className="modal install-guide-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label={ta ? 'நிறுவுவது எப்படி' : 'How to install'}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="modal-head">
-          <MixedText as="h2" size={22}>{ta ? 'ஆஃப்லைனுக்காக நிறுவுங்கள்' : 'Install for Offline Use'}</MixedText>
+          <MixedText as="h2" size={22}>{ta ? 'நிறுவுவது எப்படி' : 'How to Install'}</MixedText>
           <div className="modal-head-actions">
             <button type="button" className="lang-toggle-btn" onClick={() => setLang(ta ? 'en' : 'ta')}>
               {ta ? 'English' : 'தமிழ்'}
             </button>
-            <button type="button" className="icon-btn" aria-label="Close" onClick={() => setIosHelp(false)}>
+            <button type="button" className="icon-btn" aria-label="Close" onClick={() => setInstallGuideOpen(false)}>
               <Icon name="close" />
             </button>
           </div>
         </div>
-        <p className="modal-copy">
-          {ta
-            ? 'Safari-யில் நேரடி install பொத்தான் காட்டாது. iPhone-ல் ஆஃப்லைனில் பயன்படுத்த Home Screen-ல் சேர்க்கவும்:'
-            : 'Safari does not show an install button. Add the app to your Home Screen on iPhone for offline use:'}
-        </p>
-        <ol className="install-steps">
-          <li>{ta ? <>Safari-யில் <strong>Share</strong> பொத்தானைத் தட்டவும்.</> : <>Tap the <strong>Share</strong> button in Safari.</>}</li>
-          <li>{ta ? <>கீழே ஸ்க்ரோல் செய்து <strong>Add to Home Screen</strong> என்பதைத் தட்டவும்.</> : <>Scroll and tap <strong>Add to Home Screen</strong>.</>}</li>
-          <li>{ta ? <><strong>Add</strong> என்பதைத் தட்டவும். பிறகு ஒருமுறை இணையத்தில் திறந்தால், பாடல்கள் மற்றும் உள்ளடக்கம் ஆஃப்லைனுக்காக சேமிக்கப்படும்.</> : <>Tap <strong>Add</strong>. Then open the app once while online so songs and content are saved for offline use.</>}</li>
-        </ol>
-        <button type="button" className="btn btn-primary" onClick={() => setIosHelp(false)}>{ta ? 'சரி' : 'Got it'}</button>
-      </div>
-    </div>
-  );
-}
 
-function InstallPopup() {
-  const { installPopupOpen, install, dismissInstallPopup, drawerOpen } = useChrome();
-  const [lang, setLang] = React.useState('en');
-  if (!installPopupOpen || drawerOpen) return null;
-  const ta = lang === 'ta';
+        <div className="install-guide">
+          <section className="install-guide-section">
+            <h3 className="install-guide-title">{ta ? '1. ஐபோன் (Safari)' : '1. iPhone (Safari)'}</h3>
+            <ol className="install-steps">
+              <li>{ta ? <>Safari-இல் <strong>Share</strong> பொத்தானைத் தட்டவும்.</> : <>Tap the <strong>Share</strong> button in Safari.</>}</li>
+              <li>{ta ? <>கீழே ஸ்க்ரோல் செய்து <strong>Add to Home Screen</strong> என்பதைத் தட்டவும்.</> : <>Scroll and tap <strong>Add to Home Screen</strong>.</>}</li>
+              <li>{ta ? <><strong>Add</strong> என்பதைத் தட்டவும். பிறகு ஒருமுறை இணையத்தில் திறந்தால், உள்ளடக்கம் ஆஃப்லைனுக்காக சேமிக்கப்படும்.</> : <>Tap <strong>Add</strong>. Then open the app once while online so content is saved for offline use.</>}</li>
+            </ol>
+          </section>
 
-  return (
-    <div
-      className="install-popup"
-      role="dialog"
-      aria-modal="false"
-      aria-labelledby="install-popup-title"
-    >
-      <img
-        src={withBase('icons/icon-192.png')}
-        alt=""
-        width="48"
-        height="48"
-        className="install-popup-icon"
-      />
-      <div className="install-popup-body">
-        <div className="install-popup-head">
-          <div>
-            <div id="install-popup-title" className="install-popup-title">
-              {ta ? 'ஆஃப்லைனுக்காக நிறுவுங்கள்' : 'Install for Offline Use'}
-            </div>
-            <div className="install-popup-subtitle">iPhone &amp; Android</div>
-          </div>
-          <div className="install-popup-head-actions">
-            <button type="button" className="lang-toggle-btn" onClick={() => setLang(ta ? 'en' : 'ta')}>
-              {ta ? 'English' : 'தமிழ்'}
-            </button>
-            <button
-              type="button"
-              className="install-popup-close"
-              aria-label="Close install notification"
-              onClick={dismissInstallPopup}
-            >
-              <Icon name="close" size={18} />
-            </button>
-          </div>
+          <section className="install-guide-section">
+            <h3 className="install-guide-title">{ta ? '2. ஆண்ட்ராய்டு போன்' : '2. Android Phone'}</h3>
+            <p className="modal-copy">
+              {ta
+                ? 'முழு அம்சங்கள் மற்றும் புதுப்பிப்புகளுக்காக Play Store-இல் எங்கள் செயலியைப் பதிவிறக்க பரிந்துரைக்கிறோம்.'
+                : 'For full features and updates, we recommend downloading our app from the Play Store.'}
+            </p>
+            <a className="btn btn-primary install-guide-store" href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">
+              <Icon name="download" size={16} />
+              <span>{ta ? 'Play Store-இல் பெறுங்கள்' : 'Get it on Play Store'}</span>
+            </a>
+            <p className="modal-copy install-guide-alt">
+              {ta
+                ? <>அல்லது browser மெனுவில் <strong>Add to Home screen / Install app</strong> என்பதைத் தேர்ந்தெடுத்து PWA-வாக நிறுவலாம்.</>
+                : <>Or install as a PWA from your browser menu by choosing <strong>Add to Home screen / Install app</strong>.</>}
+            </p>
+          </section>
         </div>
 
-        <div className="install-popup-copy">
-          {ta ? (
-            <>
-              <p><strong>Android:</strong> கீழே உள்ள <strong>Install</strong> பொத்தானைத் தட்டவும், அல்லது browser மெனுவில் <strong>Add to Home screen / Install app</strong> என்பதைத் தேர்வு செய்யவும்.</p>
-              <p><strong>iPhone (Safari):</strong> <strong>Share</strong> பொத்தானைத் தட்டி, <strong>Add to Home Screen</strong> என்பதைத் தேர்வு செய்து, <strong>Add</strong> என்பதைத் தட்டவும்.</p>
-              <p>நிறுவிய பின் ஒருமுறை இணையத்தில் திறந்தால், பாடல்கள், மன்னா, சப்பாத் பள்ளி போன்ற உள்ளடக்கம் ஆஃப்லைனிலும் கிடைக்கும்.</p>
-            </>
-          ) : (
-            <>
-              <p><strong>Android:</strong> Tap <strong>Install</strong> below, or use your browser menu and choose <strong>Add to Home screen / Install app</strong>.</p>
-              <p><strong>iPhone (Safari):</strong> Tap <strong>Share</strong>, choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</p>
-              <p>After installing, open the app once while online so songs, Manna, Sabbath School, and other content are saved for offline use.</p>
-            </>
-          )}
-        </div>
-
-        <div className="install-popup-actions">
-          <button type="button" className="btn btn-primary install-popup-btn" onClick={install}>
-            <Icon name="download" size={16} />
-            <span>{ta ? 'நிறுவு' : 'Install'}</span>
-          </button>
-          <button type="button" className="install-popup-not-now" onClick={dismissInstallPopup}>
-            {ta ? 'இப்போது இல்லை' : 'Not now'}
-          </button>
-        </div>
+        <button type="button" className="btn btn-ghost" onClick={() => setInstallGuideOpen(false)}>{ta ? 'மூடு' : 'Close'}</button>
       </div>
     </div>
   );
@@ -301,8 +267,7 @@ export default function Layout({ children }) {
       <div className="app-frame">{children}</div>
       <BottomNav />
       <Drawer />
-      <IosInstallModal />
-      <InstallPopup />
+      <InstallGuideModal />
       {!online && (
         <div className="offline-pill" role="status">
           <Icon name="wifi-off" size={16} />

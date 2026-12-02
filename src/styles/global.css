@@ -3016,6 +3016,19 @@ html[data-theme='light'] .segmented-item.active {
   color: var(--primary);
 }
 
+.drawer-action small {
+  display: block;
+  margin-top: 2px;
+  color: var(--subtext);
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.drawer-action-promo {
+  background: var(--glow);
+}
+
 .drawer-action:hover {
   background: var(--card);
 }
@@ -4264,154 +4277,94 @@ html[data-theme='light'] .cal-day.selected {
 }
 
 /* ------------------------------------------------------------------ */
-/* Mobile & Tablet Install Popup Notification                         */
+/* Install guide / Play Store promotion                                */
 /* ------------------------------------------------------------------ */
-.install-popup {
-  position: fixed;
-  left: 50%;
-  bottom: calc(74px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  z-index: 90;
-  width: calc(100% - 24px);
-  max-width: 460px;
+.install-guide-modal {
+  max-width: 560px;
+}
+
+.install-guide {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
   gap: 14px;
-  padding: 16px;
-  border-radius: 20px;
-  background: var(--card-solid);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.58);
-  animation: install-popup-in 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  margin: 12px 0 16px;
 }
 
-html[data-theme='light'] .install-popup {
-  border-color: var(--border);
-  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.16);
+.install-guide-section {
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
 }
 
-@keyframes install-popup-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 16px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-
-.install-popup-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 13px;
-  flex-shrink: 0;
-  object-fit: cover;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
-}
-
-.install-popup-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.install-popup-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.install-popup-title {
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--text);
-}
-
-.install-popup-subtitle {
-  margin-top: 2px;
-  font-family: var(--font-ta);
-  font-size: 13px;
-  line-height: 1.35;
-  color: var(--subtext);
-}
-
-.install-popup-close {
-  width: 30px;
-  height: 30px;
-  margin: -4px -6px 0 0;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  color: var(--subtext);
-  flex-shrink: 0;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.install-popup-close:hover {
-  background: var(--card-hover);
-  color: var(--text);
-}
-
-.install-popup-copy {
-  margin: 10px 0 0;
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: var(--text);
-  opacity: 0.92;
-}
-
-.install-popup-copy p {
+.install-guide-title {
   margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
 }
 
-.install-popup-copy p:last-child {
+.install-guide-section .install-steps {
   margin-bottom: 0;
-  color: var(--subtext);
 }
 
-.install-popup-head-actions {
+.install-guide-section .modal-copy {
+  margin: 0 0 10px;
+}
+
+.install-guide-store {
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.install-guide-alt {
+  margin: 0 !important;
+  font-size: 12px;
+}
+
+.playstore-promo {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.playstore-promo-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--glow);
+  color: var(--primary);
   flex: 0 0 auto;
 }
 
-.install-popup-actions {
+.playstore-promo-copy {
+  flex: 1;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 14px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
-.install-popup-btn {
-  min-height: 40px;
-  padding: 8px 18px;
-  border-radius: 12px;
+.playstore-promo-copy strong {
   font-size: 13.5px;
-}
-
-.install-popup-not-now {
-  min-height: 40px;
-  padding: 8px 14px;
-  border-radius: 12px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--subtext);
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.install-popup-not-now:hover {
-  background: var(--card-hover);
   color: var(--text);
 }
 
-@media (min-width: 768px) {
-  .install-popup {
-    bottom: 24px;
-    max-width: 440px;
-  }
+.playstore-promo-copy span {
+  font-size: 11.5px;
+  color: var(--subtext);
+  line-height: 1.4;
+}
+
+.playstore-promo .btn {
+  flex: 0 0 auto;
 }
 
 /* ------------------------------------------------------------------ */
