@@ -87,6 +87,40 @@ export default function About() {
           Tamil text is rendered with the same two custom fonts used by the mobile app. Your favourites, custom songs and
           reading settings are stored only in this browser.
         </p>
+
+        <div className="about-contributors">
+          <h3 className="about-subtitle">Contributors</h3>
+
+          <div className="contributor-card">
+            <span className="contributor-role">Developer</span>
+            <strong className="contributor-name">Pr. Kedwik S Majith</strong>
+            <a className="contributor-link" href="mailto:adventisttamiltool@gmail.com">
+              <Icon name="mail" size={15} />
+              <span>adventisttamiltool@gmail.com</span>
+            </a>
+          </div>
+
+          <div className="contributor-card">
+            <span className="contributor-role">Chittukuruvi Magazine</span>
+            <strong className="contributor-name">Mr. Allan Anbarasan</strong>
+            <p className="contributor-desc">Published by Danny’s Publications on behalf of God is Judge Ministries. Nagercoil – 629004.</p>
+            <a
+              className="contributor-link"
+              href="https://api.whatsapp.com/send/?phone=918904072759&text&type=phone_number&app_absent=0"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon name="whatsapp" size={15} />
+              <span>WhatsApp: +91 89040 72759</span>
+            </a>
+          </div>
+
+          <div className="contributor-card">
+            <span className="contributor-role">Thanglish Song</span>
+            <strong className="contributor-name">Mr. Lokesh Richardz</strong>
+            <p className="contributor-desc">Funder of sdahymn.app</p>
+          </div>
+        </div>
       </section>
 
       <div className="about-footer">
