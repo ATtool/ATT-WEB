@@ -17,9 +17,9 @@ function StandardSong({ collection, id }) {
       ? `${song.number}. ${song.title_ta}${song.title_en ? ` (${song.title_en})` : ''} — Tamil Lyrics | Adventist Tamil Tool`
       : 'Tamil Song | Adventist Tamil Tool',
     song
-      ? `Tamil lyrics and Tanglish transliteration for ${song.title_ta}${
-          song.title_en ? ` (${song.title_en})` : ''
-        }. ${song.firstLine || ''}`
+      ? `${song.title_ta}${song.title_en ? ` (${song.title_en})` : ''} — தமிழ் கிறிஸ்தவ பாடல் வரிகள். ${
+          song.firstLine || ''
+        } Tamil lyrics and Tanglish transliteration.`
       : 'Tamil Christian song lyrics.'
   );
 

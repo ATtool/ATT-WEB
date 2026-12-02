@@ -1387,6 +1387,13 @@ html[data-theme='light'] .lang-toggle button.active {
   margin-top: 11px;
 }
 
+.reader-intro {
+  margin: 12px 0 0;
+  color: var(--subtext);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
 .reader-toolbar {
   display: flex;
   align-items: center;

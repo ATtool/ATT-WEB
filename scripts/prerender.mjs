@@ -299,7 +299,7 @@ for (const { collection, song } of songRoutes) {
     path: `/songs/${collection}/${song.id}-${song.slug}/`,
     title: `${song.number}. ${song.title_ta}${titleEn} — Tamil Lyrics | Adventist Tamil Tool`,
     desc: clip(
-      `Tamil lyrics and Tanglish transliteration for ${song.title_ta}${titleEn}. ${song.firstLine || ''}`
+      `${song.title_ta}${titleEn} — தமிழ் கிறிஸ்தவ பாடல் வரிகள். ${song.firstLine || ''} Tamil lyrics and Tanglish transliteration.`
     ),
     ogType: 'article',
     data: {},

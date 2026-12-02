@@ -123,6 +123,13 @@ export default function SongReader({ song, collection, onClose, variant }) {
             {collection === 'thirumarai' && <span className="tag">Old #{song.number}</span>}
             {song.category_en && <span className="tag">{song.category_en}</span>}
           </div>
+          {!onClose && (
+            <p className="reader-intro">
+              {collection === 'thirumarai'
+                ? `திருமறை பாடல் எண் ${number} — தமிழ் கிறிஸ்தவ பாடல் வரிகள்.`
+                : `சீயோன் பாடல் எண் ${number} — தமிழ் கிறிஸ்தவ பாடல் வரிகள்.`}
+            </p>
+          )}
         </div>
 
         <div className="reader-toolbar">
